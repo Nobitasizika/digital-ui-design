@@ -42,7 +42,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #00e0ff;outline-of
 <h1>Digital UI Design</h1><p>Sketchware Pro-র জন্য রেডি UI ডিজাইন, XML ও Java কোডসহ</p></header>
 <div class="stats">
 <div><b id="rating">নতুন</b><span>রেটিং</span></div>
-<div><b id="size">—</b><span>সাইজ</span></div>
+<div><b id="size">৯.৮ MB</b><span>সাইজ</span></div>
 <div><b id="count">—</b><span>ডাউনলোড</span></div></div>
 <a class="btn" id="dl" href="DigitalUIDesign.apk" download="DigitalUIDesign.apk">APK ডাউনলোড করুন</a>
 <p id="msg" role="status" style="text-align:center"></p>
@@ -67,9 +67,6 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #00e0ff;outline-of
 <a href="mailto:rashedvai521@gmail.com" aria-label="ইমেইল"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg></i>ইমেইল</a>
 </footer>
 </main><script>
-// শুধু এই তিনটি লাইন বদলান
-const USER = "Nobitasizika";   // আপনার GitHub ইউজারনেম
-const REPO = "digital-ui-design";   // রিপোজিটরির নাম
 const DB_URL = "https://digital-ui-design-3c6d3-default-rtdb.firebaseio.com"; // Firebase Realtime Database URL
 const RATING = ""; // আসল রেটিং থাকলে দিন, যেমন "4.6"
 
@@ -85,16 +82,22 @@ $("share").onclick = async () => {
     if (e.name !== "AbortError") prompt("লিংকটি কপি করুন", url);
   }
 };
-if (USER && REPO) fetch(`https://api.github.com/repos/${USER}/${REPO}/releases?per_page=100`)
-  .then(r => r.ok ? r.json() : Promise.reject())
-  .then(list => {
-    const apks = list.filter(r => !r.draft && !r.prerelease)
-      .flatMap(r => r.assets.filter(a => a.name.endsWith(".apk")));
-    if (!apks.length) return;
-    $("size").textContent = bn(apks[0].size / 1048576, 1) + " MB";
-    $("count").textContent = bn(apks.reduce((s,a) => s + a.download_count, 0));
-  })
-  .catch(() => {});
+fetch("DigitalUIDesign.apk", {method: "HEAD"}).then(r => {
+  const n = Number(r.headers.get("content-length"));
+  if (r.ok && n) $("size").textContent = bn(n / 1048576, 1) + " MB";
+}).catch(() => {});
+const base = DB_URL.replace(/\/+$/, "");
+async function countDownloads() {
+  try {
+    const r = await fetch(`${base}/web_downloads.json?shallow=true`);
+    if (r.ok) $("count").textContent = bn(Object.keys(await r.json() || {}).length);
+  } catch (e) {}
+}
+$("dl").addEventListener("click", () => {
+  fetch(`${base}/web_downloads.json`, {method: "POST", body: "true", keepalive: true})
+    .then(countDownloads).catch(() => {});
+});
+countDownloads();
 
 let stars = 0;
 const starBtns = document.querySelectorAll(".stars button");
@@ -106,7 +109,6 @@ starBtns.forEach(b => b.onclick = () => {
   });
   $("fbmsg").textContent = "";
 });
-const base = DB_URL.replace(/\/+$/, "");
 async function get(node) {
   const r = await fetch(`${base}/${node}.json`);
   if (!r.ok) throw 0;
