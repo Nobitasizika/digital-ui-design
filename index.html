@@ -73,5 +73,5 @@ if (USER && REPO) fetch(`https://api.github.com/repos/${USER}/${REPO}/releases?p
     $("size").textContent = bn(apks[0].size / 1048576, 1) + " MB";
     $("count").textContent = bn(apks.reduce((s,a) => s + a.download_count, 0));
   })
-  .catch(() => { $("dl").href = `https://github.com/${USER}/${REPO}/releases/latest`; ready = true; });
+  .catch(() => { $("dl").href = `https://github.com/${USER}/${REPO}/releases/latest/download/DigitalUIDesign.apk`; ready = true; });
 </script></body></html>
